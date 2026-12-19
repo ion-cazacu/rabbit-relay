@@ -1,0 +1,10 @@
+@RabbitRelay_HostAddress = http://localhost:5237
+
+POST {{RabbitRelay_HostAddress}}/api/notifications
+Content-Type: application/json
+
+{
+  "content": "Hello from RabbitRelay!"
+}
+
+###

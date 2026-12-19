@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>RabbitRelay.SampleApi</RootNamespace>
+    <AssemblyName>RabbitRelay.SampleApi</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RabbitRelay.Abstractions\RabbitRelay.Abstractions.csproj" />
+    <ProjectReference Include="..\RabbitRelay.RabbitMQ\RabbitRelay.RabbitMQ.csproj" />
+  </ItemGroup>
+
+</Project>
