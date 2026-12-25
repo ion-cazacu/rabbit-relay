@@ -168,7 +168,7 @@ internal sealed class QueueConsumerHandler<TConsumer, TMessage>
         {
             activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
             RelayLog.MessageProcessingFailed(_logger, ex, eventArgs.DeliveryTag, _consumerName, attempts: 1);
-            await RejectMessageAsync(eventArgs.DeliveryTag, consumingChannel, transactionContext: null)
+            await RejectMessageAsync(eventArgs.DeliveryTag, consumingChannel)
                 .ConfigureAwait(false);
             return;
         }
@@ -253,7 +253,7 @@ internal sealed class QueueConsumerHandler<TConsumer, TMessage>
                         }
                         catch (OperationCanceledException)
                         {
-                            await RejectMessageAsync(eventArgs.DeliveryTag, consumingChannel, transactionContext: null)
+                            await RejectMessageAsync(eventArgs.DeliveryTag, consumingChannel)
                                 .ConfigureAwait(false);
                             return;
                         }
@@ -264,7 +264,7 @@ internal sealed class QueueConsumerHandler<TConsumer, TMessage>
 
                 activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
                 RelayLog.MessageProcessingFailed(_logger, ex, eventArgs.DeliveryTag, _consumerName, attempt + 1);
-                await RejectMessageAsync(eventArgs.DeliveryTag, consumingChannel, transactionContext: null)
+                await RejectMessageAsync(eventArgs.DeliveryTag, consumingChannel)
                     .ConfigureAwait(false);
                 return;
             }
@@ -343,13 +343,10 @@ internal sealed class QueueConsumerHandler<TConsumer, TMessage>
 
     private async Task RejectMessageAsync(
         ulong deliveryTag,
-        IChannel consumingChannel,
-        ITransactionalChannelContext? transactionContext)
+        IChannel consumingChannel)
     {
         try
         {
-            await SafeRollbackAsync(transactionContext, deliveryTag).ConfigureAwait(false);
-
             if (consumingChannel.IsOpen)
             {
                 await consumingChannel.BasicRejectAsync(deliveryTag, requeue: false).ConfigureAwait(false);

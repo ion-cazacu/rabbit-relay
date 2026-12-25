@@ -8,9 +8,7 @@ namespace RabbitRelay.RabbitMQ.Internal;
 /// </summary>
 internal interface ITransactionalChannelContext
 {
-    bool IsEnabled { get; }
     bool IsTransactionStarted { get; }
-    IChannel? Channel { get; }
 
     void Enable();
     Task EnsureTransactionStartedAsync(IChannel channel, CancellationToken cancellationToken);

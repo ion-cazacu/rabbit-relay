@@ -4,55 +4,56 @@ namespace RabbitRelay.RabbitMQ.Internal;
 
 internal sealed class TransactionalChannelContext : ITransactionalChannelContext
 {
-    public bool IsEnabled { get; private set; }
+    private bool _isEnabled;
+    private IChannel? _channel;
+
     public bool IsTransactionStarted { get; private set; }
-    public IChannel? Channel { get; private set; }
 
     public void Enable()
     {
-        IsEnabled = true;
+        _isEnabled = true;
     }
 
     public async Task EnsureTransactionStartedAsync(IChannel channel, CancellationToken cancellationToken)
     {
-        if (!IsEnabled || IsTransactionStarted)
+        if (!_isEnabled || IsTransactionStarted)
         {
             return;
         }
 
         ArgumentNullException.ThrowIfNull(channel);
         await channel.TxSelectAsync(cancellationToken).ConfigureAwait(false);
-        Channel = channel;
+        _channel = channel;
         IsTransactionStarted = true;
     }
 
     public async Task CommitAsync(CancellationToken cancellationToken)
     {
-        if (!IsTransactionStarted || Channel is null)
+        if (!IsTransactionStarted || _channel is null)
         {
             return;
         }
 
-        if (Channel.IsClosed)
+        if (_channel.IsClosed)
         {
             throw new InvalidOperationException("The transactional RabbitMQ channel closed before commit.");
         }
 
-        await Channel.TxCommitAsync(cancellationToken).ConfigureAwait(false);
+        await _channel.TxCommitAsync(cancellationToken).ConfigureAwait(false);
         IsTransactionStarted = false;
-        Channel = null;
+        _channel = null;
     }
 
     public async Task RollbackAsync(CancellationToken cancellationToken)
     {
-        if (!IsTransactionStarted || Channel is null)
+        if (!IsTransactionStarted || _channel is null)
         {
             return;
         }
 
-        var channel = Channel;
+        var channel = _channel;
         IsTransactionStarted = false;
-        Channel = null;
+        _channel = null;
 
         if (channel.IsOpen)
         {
